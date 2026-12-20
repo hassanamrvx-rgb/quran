@@ -305,7 +305,52 @@
         return p;
     }
 
-    function saveAdhProgress(p) { store('app.adhkar', p); }
+    function saveAdhProgress(p) { store('app.adhkar', p); pushAdhkarToNative(p); }
+
+    // العداد واحد في مكانين: الصفحة والويدجت. الصفحة تبعت للويلجت كل ما يتغيّر،
+    // وتاخد منه أول ما تفتح، من غير ما ينزل عدّاد ورا.
+    function adhBridge() {
+        return (window.Android && typeof window.Android.adhkarProgress === 'function') ? window.Android : null;
+    }
+
+    function pushAdhkarToNative(p) {
+        var b = adhBridge();
+        if (!b) return;
+        try {
+            var counts = {};
+            var g = (p && p.g) || {};
+            Object.keys(g).forEach(function (k) {
+                Object.keys(g[k] || {}).forEach(function (h) { counts[h] = g[k][h]; });
+            });
+            b.adhkarProgress(JSON.stringify({ date: (p && p.date) || todayKey(), c: counts }));
+        } catch (e) { /* الجسر مش جاهز */ }
+    }
+
+    var adhPulled = false;
+
+    function pullAdhkarFromNative() {
+        if (adhPulled) return;
+        adhPulled = true;
+        var b = adhBridge();
+        if (!b || typeof b.adhkarCounts !== 'function') return;
+        try {
+            var raw = b.adhkarCounts();
+            if (!raw) return;
+            var from = JSON.parse(raw);
+            if (!from || from.date !== todayKey() || !from.c) return;
+            var p = adhProgress();
+            Object.keys(from.c).forEach(function (h) {
+                var n = from.c[h] || 0;
+                ADH.groups.forEach(function (g) {
+                    var hit = g.items.some(function (it) { return it.h === h; });
+                    if (!hit) return;
+                    var bucket = p.g[g.id] || (p.g[g.id] = {});
+                    if (n > (bucket[h] || 0)) bucket[h] = n;
+                });
+            });
+            store('app.adhkar', p);
+        } catch (e) { /* ignore */ }
+    }
 
     function defaultMode() {
         var h = new Date().getHours();
@@ -378,6 +423,7 @@
             : group.sub;
 
         var items = itemsFor(group, adhState.mode);
+        pullAdhkarFromNative();
         var prog = adhProgress();
         var counts = prog.g[group.id] || (prog.g[group.id] = {});
         var listEl = $('adhkar-list');
@@ -391,10 +437,21 @@
             card.setAttribute('role', 'button');
             card.tabIndex = 0;
 
-            var txt = document.createElement('p');
-            txt.className = 'dhikr-text';
-            txt.textContent = it.t;
-            card.appendChild(txt);
+            if (it.img) {
+                // الآيات من صورة المصحف نفسها، ما تتكتبش تاني
+                var plate = document.createElement('img');
+                plate.className = 'dhikr-plate';
+                plate.src = it.img;
+                plate.alt = it.t;
+                plate.loading = 'lazy';
+                plate.draggable = false;
+                card.appendChild(plate);
+            } else {
+                var txt = document.createElement('p');
+                txt.className = 'dhikr-text';
+                txt.textContent = it.t;
+                card.appendChild(txt);
+            }
 
             var foot = document.createElement('div');
             foot.className = 'dhikr-foot';
