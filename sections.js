@@ -456,20 +456,8 @@
             var foot = document.createElement('div');
             foot.className = 'dhikr-foot';
 
-            if (it.r) {
-                var ref = document.createElement('span');
-                ref.className = 'dhikr-ref';
-                ref.textContent = it.r;
-                foot.appendChild(ref);
-            }
-
-            if (it.w) {
-                var tag = document.createElement('span');
-                tag.className = 'dhikr-tag';
-                tag.textContent = it.w === 'm' ? 'الصبح' : 'المساء';
-                foot.appendChild(tag);
-            }
-
+            // العدّاد (×العدد و المنجَز) أول عنصر، فيقعد على ناحية اليمين في كل كارت،
+            // والمرجع والوسم بعدهم على الشمال.
             var cnt = document.createElement('span');
             cnt.className = 'dhikr-count';
             cnt.textContent = '×' + ar(it.c);
@@ -479,6 +467,20 @@
             tap.className = 'dhikr-tap';
             tap.textContent = done ? '✓ خلص' : ar(counts[it.h] || 0) + '/' + ar(it.c);
             foot.appendChild(tap);
+
+            if (it.w) {
+                var tag = document.createElement('span');
+                tag.className = 'dhikr-tag';
+                tag.textContent = it.w === 'm' ? 'الصبح' : 'المساء';
+                foot.appendChild(tag);
+            }
+
+            if (it.r) {
+                var ref = document.createElement('span');
+                ref.className = 'dhikr-ref';
+                ref.textContent = it.r;
+                foot.appendChild(ref);
+            }
 
             card.appendChild(foot);
             listEl.appendChild(card);
