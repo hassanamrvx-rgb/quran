@@ -1,4 +1,4 @@
-const SHELL = 'quran-shell-v30';
+const SHELL = 'quran-shell-v31';
 const AUDIO = 'quran-audio-v1';
 const SHELL_FILES = [
     './', './index.html', './style.css', './app.js', './data.js',

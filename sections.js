@@ -292,7 +292,7 @@
     /* ---------- الأذكار ---------- */
 
     var ADH = window.ADHKAR || { source: {}, groups: [] };
-    var adhState = { group: 'day', mode: null };
+    var adhState = { group: 'morning', mode: null };
 
     function todayKey() {
         var d = new Date();
@@ -391,36 +391,11 @@
 
         var group = ADH.groups.filter(function (g) { return g.id === adhState.group; })[0] || ADH.groups[0];
 
-        var modeEl = $('adhkar-mode');
-        if (group.id === 'day') {
-            modeEl.hidden = false;
-            if (!modeEl.children.length) {
-                [['m', 'صباح'], ['e', 'مساء']].forEach(function (p) {
-                    var b = document.createElement('button');
-                    b.type = 'button';
-                    b.className = 'seg';
-                    b.textContent = p[1];
-                    b.setAttribute('data-m', p[0]);
-                    modeEl.appendChild(b);
-                });
-                modeEl.addEventListener('click', function (e) {
-                    var b = e.target.closest('button[data-m]');
-                    if (!b) return;
-                    adhState.mode = b.getAttribute('data-m');
-                    paintAdhkar();
-                });
-            }
-            Array.prototype.forEach.call(modeEl.children, function (b) {
-                b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === adhState.mode));
-            });
-        } else {
-            modeEl.hidden = true;
-        }
+        // الصبح والمساء بقوا قايمين لوحدهم، فمفيش شرايح صباح/مساء جوه الباب.
+        $('adhkar-mode').hidden = true;
 
         $('adhkar-title').textContent = group.title;
-        $('adhkar-note').textContent = group.id === 'day'
-            ? 'باب واحد فيه الصبح والمساء. بعض الأذكار ليها لفظ مختلف في المساء (زي «أمسينا» بدل «أصبحنا»)؛ واللي بيتقال في المساء بس أو في الصباح بس معلَّم عليه.'
-            : group.sub;
+        $('adhkar-note').textContent = group.sub;
 
         var items = itemsFor(group, adhState.mode);
         pullAdhkarFromNative();
