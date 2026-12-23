@@ -413,6 +413,13 @@
             card.tabIndex = 0;
 
             if (it.img) {
+                // الاستعاذة مش من صفحة المصحف، فبتفضل مكتوبة فوق اللوحة
+                if (it.pre) {
+                    var pre = document.createElement('p');
+                    pre.className = 'dhikr-pre';
+                    pre.textContent = it.pre;
+                    card.appendChild(pre);
+                }
                 // الآيات من صورة المصحف نفسها، ما تتكتبش تاني
                 var plate = document.createElement('img');
                 plate.className = 'dhikr-plate';

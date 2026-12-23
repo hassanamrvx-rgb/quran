@@ -1,11 +1,11 @@
-const SHELL = 'quran-shell-v33';
+const SHELL = 'quran-shell-v34';
 const AUDIO = 'quran-audio-v1';
 const SHELL_FILES = [
     './', './index.html', './style.css', './app.js', './data.js',
     './adhkar.js', './prayer.js', './sections.js',
     './manifest.webmanifest',
     './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
-    './quls/112.png', './quls/113.png', './quls/114.png',
+    './quls/112.png', './quls/113.png', './quls/114.png', './quls/kursi.png',
 ];
 
 self.addEventListener('install', (event) => {

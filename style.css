@@ -289,6 +289,7 @@ body:not([data-view="quran"]) .tabs { display: none; }
   font-family: "Noto Naskh Arabic", "Traditional Arabic", "Segoe UI", Tahoma, serif;
 }
 .dhikr-plate { display: block; width: 100%; height: auto; margin: 0; user-select: none; pointer-events: none; }
+.dhikr-pre { margin: 0 0 8px; font-size: 17px; line-height: 1.8; color: var(--ink-3); text-align: center; }
 /* لوحات المصحف أبيض على شفاف، ففي الوضع النهاري بنقلبها لأسود بدل ما تختفي. */
 :root[data-theme="light"] .dhikr-plate { filter: invert(1) opacity(0.92); }
 .dhikr-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14.5px; }
