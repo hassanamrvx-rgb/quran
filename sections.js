@@ -235,9 +235,29 @@
     }
 
     document.addEventListener('click', function (e) {
-        var t = e.target.closest ? e.target.closest('[data-go]') : null;
-        if (t) { go(t.getAttribute('data-go')); }
+        if (!e.target.closest) return;
+        var t = e.target.closest('[data-go]');
+        if (t) { go(t.getAttribute('data-go')); return; }
+        if (e.target.closest('[data-mushaf]')) openMushaf();
     });
+
+    // المصحف المكتوب شاشة في التطبيق نفسه، فالكارت بينده على الجسر.
+    // لو الصفحة مفتوحة في متصفح عادي مفيش جسر، فبنقول له إنها جوه التطبيق.
+    function openMushaf() {
+        var N = bridge();
+        if (N && typeof N.openMushaf === 'function') {
+            try { N.openMushaf(); return; } catch (e) {}
+        }
+        var sub = document.querySelector('[data-mushaf] .tile-sub');
+        if (!sub || sub.getAttribute('data-busy')) return;
+        var was = sub.textContent;
+        sub.setAttribute('data-busy', '1');
+        sub.textContent = 'المصحف جوه التطبيق';
+        setTimeout(function () {
+            sub.textContent = was;
+            sub.removeAttribute('data-busy');
+        }, 2600);
+    }
     $('back-btn').onclick = function () { go('home'); };
     window.addEventListener('popstate', function () { go(viewFromHash(), false); });
 
